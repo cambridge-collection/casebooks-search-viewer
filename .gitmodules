@@ -1,0 +1,6 @@
+[submodule "components/media-embed-web-component"]
+	path = components/media-embed-web-component
+	url = git@github.com:cambridge-collection/media-embed-web-component.git
+[submodule "components/current-date-web-component"]
+	path = components/current-date-web-component
+	url = git@github.com:cambridge-collection/current-date-web-component.git

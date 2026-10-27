@@ -102,3 +102,12 @@ To build the application for production, run:
        npm run build
 
 The production-ready files will be generated in the `dist/` directory.
+
+### Site CSS/JS bundles
+
+`npm run build` and `npm run dev` first run `npm run bundles`, which:
+
+1. builds the web components in `components/` (git submodules; run `git submodule update --init` after cloning) with `npm ci`, so each one needs a committed `package-lock.json`;
+2. runs `bundler/`, which combines and minifies the site's CSS/JS from `public/`, the components and pinned npm packages into `public/bundles/`, and copies the built components to `public/script/`.
+
+Vite then copies them into `dist/` with the rest of `public/`. The bundles are referenced by the Casebooks XSLT (`casebooks-xte`) and by `search.html`; the files in each bundle are listed in `bundler/build.mjs`. The generated files are git-ignored.
