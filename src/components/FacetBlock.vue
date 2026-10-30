@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import FacetItem from '../components/FacetItem.vue'
 import { computed, ref } from 'vue'
-import { _params_to_query_structure } from '@/lib/utils';
+import { _params_to_query_structure, _prefixes_bucket_name } from '@/lib/utils';
 import * as implementation from '@/implementationConfig'
 import type { Facet } from '@/implementationConfig';
 import type { PropType } from 'vue'
@@ -41,6 +41,8 @@ const subfacets = computed(() => {
       const current = sub[key]
       if (!current) continue
       result[key] = props.facets[key] ?? []
+      const prefixes = _prefixes_bucket_name(key)
+      result[prefixes] = props.facets[prefixes] ?? []
       if (current.subfacet) {
         walk(current.subfacet)
       }

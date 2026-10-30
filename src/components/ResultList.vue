@@ -6,7 +6,7 @@ import FacetBlock from '@/components/FacetBlock.vue';
 import NoResults from '@/components/NoResults.vue';
 import 'vue-awesome-paginate/dist/style.css';
 import { CSpinner } from '@coreui/vue';
-import { _is_hierarchical, cancel_link, _get_first_value, _query_param_sort, _params_to_query_structure, _tracer_bullet } from '@/lib/utils';
+import { _is_hierarchical, cancel_link, _get_first_value, _query_param_sort, _params_to_query_structure, _facet_counts, _tracer_bullet } from '@/lib/utils';
 import * as implementation from '@/implementationConfig'
 
 // Use this to check for the existence of methods and to run them
@@ -213,27 +213,7 @@ async function fetchData(start: number) {
       commits.value = data.response.docs;
       total.value = data.response.numFound;
 
-      // Clean and format facets
-      const facetDetails = Object.entries(data.facet_counts.facet_fields) as [string, (string | number)[]][];
-
-      const facetsCleaned = facetDetails.reduce(
-        (
-          acc: Record<string, { val: string; count: number }[]>,
-          [facetName, facetPairs]: [string, (string | number)[]]
-        ) => {
-          acc[facetName] = [];
-          for (let i = 0; i < facetPairs.length; i += 2) {
-            acc[facetName].push({
-              val: facetPairs[i] as string,
-              count: facetPairs[i + 1] as number,
-            });
-          }
-          return acc;
-        },
-        {} as Record<string, { val: string; count: number }[]>
-      );
-
-      facets.value = facetsCleaned;
+      facets.value = _facet_counts(data.facet_counts.facet_fields);
     }
     is_loading.value = false
   } catch (error) {

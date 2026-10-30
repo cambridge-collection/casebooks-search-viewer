@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { stringifyQuery } from 'vue-router'
 import escape from 'core-js/actual/regexp/escape'
-import { _bucket_to_param_name, _get_subfacet_bucket_name, _params_to_query_structure, cancel_link, _query_param_sort } from '@/lib/utils';
+import { _bucket_to_param_name, _get_subfacet_bucket_name, _params_to_query_structure, _facet_counts, _prefixes_bucket_name, cancel_link, _query_param_sort, _tracer_bullet } from '@/lib/utils';
 import * as implementation from '@/implementationConfig'
 
 const props = defineProps({
@@ -51,20 +52,75 @@ const new_facet_params = computed<Record<string, string[]>>(() => {
 const subgroupName = computed<string | null>(() => _get_subfacet_bucket_name(props.param_name) );
 const facet_name = computed(() =>  _bucket_to_param_name(props.param_name))
 
-const get_subgroup = computed(() => {
-  const tidied_val = props.facet.val.replaceAll(/^"(.+?)"$/g, '')
-  const val_pattern = new RegExp('^' + escape(tidied_val) + '::')
-  let result: { val: string; count: number }[] = []
+type FacetBuckets = Record<string, { val: string; count: number }[]>
 
-  if (subgroupName.value && subgroupName.value in props.subfacets && props.subfacets[subgroupName.value] !== undefined ) {
-    result = (props.subfacets[subgroupName.value] as { val: string; count: number }[]).filter(subfacet => val_pattern.test(subfacet.val))
-  }
-  return result
+/* Children fetched on expanding a value that isn't selected. The selected path's
+   children arrive with the results. */
+const loaded = ref<FacetBuckets | null>(null)
+const children_source = computed<FacetBuckets>(() => loaded.value ?? props.subfacets as FacetBuckets)
+
+// A result in other values too brings their children, so keep only this value's
+const children = computed<{ val: string; count: number }[]>(() => {
+  if (!subgroupName.value) return []
+  const prefix = props.facet.val + '::'
+  return (children_source.value[subgroupName.value] ?? []).filter(subfacet => subfacet.val.startsWith(prefix))
 })
 
-/* This check needs to be better */
-const has_subgroup = computed(() =>  subgroupName.value && subgroupName.value in props.subfacets && Array.isArray(props.subfacets[subgroupName.value]) && (props.subfacets[subgroupName.value] as { val: string; count: number }[]).some((item: { val: string; count: number }) => item.val.startsWith(props.facet.val)) )
+const has_children = computed<boolean>(() => {
+  if (!subgroupName.value) return false
+  const parents = (props.subfacets as FacetBuckets)[_prefixes_bucket_name(subgroupName.value)] ?? []
+  return children.value.length > 0 || parents.some(parent => parent.val === props.facet.val)
+})
 
+// null until the user toggles, so the selected path opens by default
+const open = ref<boolean | null>(null)
+const is_expanded = computed<boolean>(() => open.value ?? (is_selected.value && children.value.length > 0))
+const is_loading = ref<boolean>(false)
+let load_id = 0
+
+watch(() => props.params, () => {
+  load_id++
+  loaded.value = null
+  open.value = null
+  is_loading.value = false
+})
+
+async function toggle(): Promise<void> {
+  if (is_expanded.value) {
+    open.value = false
+  } else if (children.value.length) {
+    open.value = true
+  } else {
+    await load_children()
+  }
+}
+
+/* Filtering on the value, without selecting it, makes the search API return its children */
+async function load_children(): Promise<void> {
+  const request = ++load_id
+  is_loading.value = true
+  const query = _params_to_query_structure([
+    ...props.params,
+    { key: facet_name.value, value: props.facet.val },
+    { key: 'rows', value: '0' },
+  ])
+  try {
+    const response = await fetch(implementation.api_url + '/items?' + stringifyQuery(query), {
+      method: 'GET',
+      mode: 'cors',
+      credentials: 'include',
+    })
+    if (!response.ok) throw new Error('Invalid response')
+    const data = await response.json()
+    if (request !== load_id) return
+    loaded.value = _facet_counts(data.facet_counts.facet_fields)
+    open.value = children.value.length > 0
+  } catch (error) {
+    _tracer_bullet(error instanceof Error ? error.message : String(error))
+  } finally {
+    if (request === load_id) is_loading.value = false
+  }
+}
 
 
 const name = computed(() => {
@@ -84,44 +140,41 @@ const name = computed(() => {
 
 <template>
   <li class="list-group-item facet-item">
-    <router-link
-      :to="{ name: 'search', query: cancel_link(facet_name, facet.val, params) }" class="d-flex justify-content-between align-items-center"
-      v-if="is_selected && has_subgroup"
-    >
-      <span class="col1 text-danger"><i class="fa fa-minus-square" aria-hidden="true"></i></span>
-      <span class="col collapse2 col2">{{ name }}</span>
-      <span class="col text-right col3">({{ props.facet.count }})</span>
-    </router-link>
-    <router-link
-      :to="{ name: 'search', query: new_facet_params }" class="d-flex justify-content-between align-items-center"
-      v-else-if="!is_selected && has_subgroup"
-    >
-      <span class="col1 text-danger"><i class="fa fa-plus-square" aria-hidden="true"></i></span>
-      <span class="col collapse2 col2">{{ name }}</span>
-      <span class="col text-right col3">({{ props.facet.count }})</span>
-    </router-link>
-    <router-link
-      :to="{ name: 'search', query: cancel_link(facet_name, facet.val, params) }" class="d-flex justify-content-between align-items-center"
-      v-else-if="is_selected && !has_subgroup"
-    >
-      <span class="col2"><i>{{ name }}</i></span>
-      <span class="badge text-danger col3"><i class="fa fa-window-close" aria-hidden="true"></i></span>
-    </router-link>
-    <router-link :to="{ name: 'search', query: new_facet_params }" class="d-flex justify-content-between align-items-center" v-else>
-      <span class="col2">{{ name }}</span>
-      <span class="badge badge-info badge-pill col3">({{ props.facet.count }})</span>
-    </router-link>
+    <div class="facet-row">
+      <button
+        type="button"
+        class="col1 facet-toggle text-danger"
+        :aria-expanded="is_expanded"
+        :aria-label="(is_expanded ? 'Hide ' : 'Show ') + 'values within ' + name"
+        :disabled="is_loading"
+        @click="toggle"
+        v-if="has_children"
+      >
+        <i :class="['fa', is_expanded ? 'fa-minus-square' : 'fa-plus-square']" aria-hidden="true"></i>
+      </button>
+      <router-link
+        :to="{ name: 'search', query: cancel_link(facet_name, facet.val, params) }" class="d-flex justify-content-between align-items-center"
+        v-if="is_selected"
+      >
+        <span class="col2"><i>{{ name }}</i></span>
+        <span class="badge text-danger col3"><i class="fa fa-window-close" aria-hidden="true"></i></span>
+      </router-link>
+      <router-link :to="{ name: 'search', query: new_facet_params }" class="d-flex justify-content-between align-items-center" v-else>
+        <span class="col2">{{ name }}</span>
+        <span class="badge badge-info badge-pill col3">({{ props.facet.count }})</span>
+      </router-link>
+    </div>
   </li>
 
-    <li class="list-group-item child-group" v-if="is_selected && subgroupName">
+    <li class="list-group-item child-group" v-if="is_expanded && subgroupName">
       <ul class="facetSubGroup list-group">
         <facetItem
-          v-for="sub in get_subgroup"
+          v-for="sub in children"
           :facet="sub"
           :param_name="subgroupName"
           :params="params"
           :current_selections="current_subfacet_selections"
-          :subfacets="subfacets"
+          :subfacets="children_source"
           :is_subgroup="true"
           :key="JSON.stringify(sub)"
         />
@@ -183,11 +236,35 @@ li.list-group-item a {
   display: flex;
 }
 
-span.col1 {
+.col1 {
   width: 18px;
   display: inline-block;
   max-width: 18px;
   margin-left: -18px
+}
+
+.facet-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.facet-row > a {
+  flex: 1 1 auto;
+}
+
+button.facet-toggle {
+  flex: 0 0 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.facet-toggle:disabled {
+  cursor: progress;
 }
 
 span.col2 {

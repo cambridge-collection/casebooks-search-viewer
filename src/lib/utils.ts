@@ -121,6 +121,21 @@ function _params_to_query_structure(param_array: { key: string; value: string }[
   return result
 }
 
+function _facet_counts(facet_fields: Record<string, (string | number)[]>): Record<string, { val: string; count: number }[]> {
+  const result: Record<string, { val: string; count: number }[]> = {}
+  for (const [facetName, facetPairs] of Object.entries(facet_fields)) {
+    result[facetName] = []
+    for (let i = 0; i < facetPairs.length; i += 2) {
+      result[facetName].push({ val: facetPairs[i] as string, count: facetPairs[i + 1] as number })
+    }
+  }
+  return result
+}
+
+function _prefixes_bucket_name(bucketName: string): string {
+  return bucketName.replace(/-(\d+)$/, '-prefixes-$1')
+}
+
 const cancel_link = (keyToRemove: string, valueToRemove: string, all_params: { key: string; value: string }[]): Record<string, string[]> => {
   const child_vals = new RegExp('^"*'+ escape(valueToRemove)+'::.*$')
   const filteredArr0 = all_params.filter(
@@ -193,4 +208,4 @@ function _tracer_bullet(msg: string): void {
   if (implementation.debug) { console.log(msg)}
 }
 
-export { _bucket_to_param_name, _get_subfacet_bucket_name, _find_facet_hierarchy, _is_hierarchical, _params_to_query_structure, cancel_link, _is_equal_to, _get_first_value, _query_param_sort, _tracer_bullet};
+export { _bucket_to_param_name, _get_subfacet_bucket_name, _find_facet_hierarchy, _is_hierarchical, _params_to_query_structure, _facet_counts, _prefixes_bucket_name, cancel_link, _is_equal_to, _get_first_value, _query_param_sort, _tracer_bullet};
