@@ -51,7 +51,6 @@ const css = {
   slick: site('/script/slick/slick.css'),
   slickTheme: site('/script/slick/slick-theme.css'),
   mediaEmbed: component('media-embed', 'mediaEmbed/mediaEmbed.min.css', '/script/mediaEmbed/mediaEmbed.min.css'),
-  vis: site('/script/casebooks/vis.min.css', { media: 'screen' }),
   dataTables: npm('datatables.net-dt/css/jquery.dataTables.css', 'https://cdn.datatables.net/1.10.16/css/jquery.dataTables.css'),
   dataTablesButtons: npm('datatables.net-buttons-dt/css/buttons.dataTables.css', 'https://cdn.datatables.net/buttons/1.5.1/css/buttons.dataTables.min.css'),
 };
@@ -71,7 +70,8 @@ const js = {
   modernizr: site('/script/project-light/javascripts/libs/modernizr.js'),
   custom: site('/script/project-light/javascripts/custom.js'),
   mediaEmbed: component('media-embed', 'mediaEmbed/mediaEmbed.min.js', '/script/mediaEmbed/mediaEmbed.min.js', { isolate: true }),
-  vis: npm('vis/dist/vis.min.js', `${SITE}/script/casebooks/vis.js`, { isolate: true }),
+  vis: npm('vis-network/standalone/umd/vis-network.min.js', 'https://unpkg.com/vis-network@10.1.2/standalone/umd/vis-network.min.js', { isolate: true }),
+  network: site('/script/casebooks/network.js'),
   dataTables: [
     npm('datatables.net/js/jquery.dataTables.js', 'https://cdn.datatables.net/1.10.16/js/jquery.dataTables.js'),
     npm('datatables.net-buttons/js/dataTables.buttons.min.js', 'https://cdn.datatables.net/buttons/1.5.1/js/dataTables.buttons.min.js'),
@@ -96,9 +96,9 @@ const bundles = {
     js.cookieconsent, js.slick],
   // Identified entities.
   'entity.min.css': [css.projectLight, css.casebooks, css.ident, css.search, css.texts, css.fontAwesome,
-    css.jqueryUi, css.multiselect, css.superfish, css.cookieconsent, css.vis, css.dataTables, css.dataTablesButtons],
+    css.jqueryUi, css.multiselect, css.superfish, css.cookieconsent, css.dataTables, css.dataTablesButtons],
   'entity.min.js': [js.jquery, js.superfish, js.hoverIntent, js.currentDate, js.clipboard, js.cookieconsent,
-    js.vis, ...js.dataTables],
+    js.vis, js.network, ...js.dataTables],
   // search.html (it also uses common-mss.min.css).
   'search.min.js': [js.jquery, js.cookieconsent],
   // End of <body>: custom.js sizes columns once the page's own scripts have run.
