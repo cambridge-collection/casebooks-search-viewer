@@ -7,7 +7,7 @@
     "bundles": "npm ci --prefix bundler && npm run build --prefix bundler",
     "predev": "npm run bundles",
     "dev": "vite",
-    "prebuild": "npm run bundles",
+    "prebuild": "node scripts/guard-build.mjs && npm run bundles",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
