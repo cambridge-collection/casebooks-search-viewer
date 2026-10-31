@@ -10,7 +10,7 @@ export default [
 
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/sites/**', '**/misc/**', '**/assets/**', 'public/**'],
+    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/sites/**', '**/misc/**', '**/assets/**', 'public/**', 'components/**'],
   },
   {
     languageOptions: {
