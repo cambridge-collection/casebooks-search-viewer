@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import FacetItem from '../components/FacetItem.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { _params_to_query_structure, _prefixes_bucket_name } from '@/lib/utils';
 import * as implementation from '@/implementationConfig'
 import type { Facet } from '@/implementationConfig';
@@ -63,8 +63,6 @@ const expand_link = computed<Record<string, string[]>>(() => ({ ...unexpand_link
 const current_facet_selections = computed<string[]>(() => props.params
   .filter((item: { key: string; value: string }) => item.key === props.desired_facet)
   .map((item: { key: string; value: string }) => item.value))
-
-const show_block = computed<boolean>(() => Object.values(props.facets).some(arr => arr.length > 0))
 </script>
 
 <template>

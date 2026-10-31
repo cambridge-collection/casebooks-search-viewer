@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue';
-import { useRouter, useRoute, stringifyQuery, type LocationQueryRaw, type LocationQueryValue } from 'vue-router'
+import { useRouter, useRoute, type LocationQueryRaw, type LocationQueryValue } from 'vue-router'
 import ResultItem from '@/components/ResultItem.vue';
 import FacetBlock from '@/components/FacetBlock.vue';
 import NoResults from '@/components/NoResults.vue';
 import 'vue-awesome-paginate/dist/style.css';
 import { CSpinner } from '@coreui/vue';
-import { _is_hierarchical, cancel_link, _get_first_value, _query_param_sort, _params_to_query_structure, _facet_counts, _tracer_bullet } from '@/lib/utils';
+import { _is_hierarchical, cancel_link, _get_first_value, _query_param_sort, _facet_counts, _tracer_bullet } from '@/lib/utils';
 import * as implementation from '@/implementationConfig'
 
 // Use this to check for the existence of methods and to run them
@@ -28,8 +28,6 @@ const sort = computed<string>(() => {
   const sort_val: string = _get_first_value(route.query.sort) ?? 'score'
   return implementation.sort_fields.includes(sort_val)? sort_val : 'score'
 })
-
-const fullpath_uriencoded = computed<string>(() => encodeURIComponent(route.fullPath) )
 
 const paginate_results = computed<boolean>(() => total.value >= items_per_page )
 
@@ -113,20 +111,6 @@ const keyword_string = computed<string>(() => {
   return all_params.value.filter(item => item.key === 'keyword')
       .map(item => item.value)
       .join(' ')
-})
-
-const advanced_query_string = computed<string>(() => {
-  const result: Record<string, string[]> = {}
-    all_params.value.filter(item => implementation.advanced_params.includes(item.key)).forEach((item) => {
-      const existing = result[item.key]
-      if (existing) {
-        existing.push(item.value);
-      } else {
-        result[item.key] = [item.value];
-      }
-    });
-
-  return stringifyQuery(result)
 })
 
 function get_facet_header(str: string) {

@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import DataTag from '@/components/DataTag.vue'
 import TopicTags from '@/components/TopicTags.vue'
-import { _get_first_value } from '@/lib/utils'
-import * as implementation from '@/implementationConfig'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -11,8 +9,6 @@ const props = defineProps({
   currentPage: { type: Number, required: true },
   index: { type: Number, required: true },
 })
-
-const show_snippets = ref(false)
 
 const doc_type = computed<string>(() => {
   const val: unknown = props.item?.['facet-document-type-0']

@@ -2,8 +2,7 @@
 
 import { computed } from 'vue'
 import escape from 'core-js/actual/regexp/escape'
-import { _bucket_to_param_name, _get_subfacet_bucket_name, _params_to_query_structure, cancel_link, _query_param_sort } from '@/lib/utils';
-import * as implementation from '@/implementationConfig'
+import { _bucket_to_param_name, _params_to_query_structure, cancel_link, _query_param_sort } from '@/lib/utils';
 
 const props = defineProps({
   element_name: { type: String, required: true },
@@ -48,7 +47,6 @@ const new_facet_params = computed<Record<string, string[]>>(() => {
   return result
 })
 
-const is_open = computed<boolean>(() => { return props.tag_text == '123' } )
 const open_css = computed<string| null>(() => is_selected.value ? 'open' : '' )
 
 </script>
