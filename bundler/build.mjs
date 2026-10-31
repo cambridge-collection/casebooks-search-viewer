@@ -51,7 +51,7 @@ const css = {
   slick: site('/script/slick/slick.css'),
   slickTheme: site('/script/slick/slick-theme.css'),
   mediaEmbed: component('media-embed', 'mediaEmbed/mediaEmbed.min.css', '/script/mediaEmbed/mediaEmbed.min.css'),
-  dataTables: npm('datatables.net-dt/css/jquery.dataTables.css', 'https://cdn.datatables.net/1.10.16/css/jquery.dataTables.css'),
+  dataTables: npm('datatables.net-dt/css/jquery.dataTables.css', 'https://cdn.datatables.net/1.11.5/css/jquery.dataTables.css'),
   dataTablesButtons: npm('datatables.net-buttons-dt/css/buttons.dataTables.css', 'https://cdn.datatables.net/buttons/1.5.1/css/buttons.dataTables.min.css'),
 };
 
@@ -73,9 +73,9 @@ const js = {
   vis: npm('vis-network/standalone/umd/vis-network.min.js', 'https://unpkg.com/vis-network@10.1.2/standalone/umd/vis-network.min.js', { isolate: true }),
   network: site('/script/casebooks/network.js'),
   dataTables: [
-    npm('datatables.net/js/jquery.dataTables.js', 'https://cdn.datatables.net/1.10.16/js/jquery.dataTables.js'),
+    npm('datatables.net/js/jquery.dataTables.js', 'https://cdn.datatables.net/1.11.5/js/jquery.dataTables.js'),
     npm('datatables.net-buttons/js/dataTables.buttons.min.js', 'https://cdn.datatables.net/buttons/1.5.1/js/dataTables.buttons.min.js'),
-    npm('jszip/dist/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js'),
+    npm('jszip/dist/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'),
     npm('datatables.net-buttons/js/buttons.html5.min.js', 'https://cdn.datatables.net/buttons/1.5.1/js/buttons.html5.min.js'),
     npm('datatables.net-buttons/js/buttons.colVis.min.js', 'https://cdn.datatables.net/buttons/1.5.1/js/buttons.colVis.min.js'),
     npm('datatables.net-plugins/sorting/natural.js', 'https://cdn.datatables.net/plug-ins/1.10.16/sorting/natural.js'),
