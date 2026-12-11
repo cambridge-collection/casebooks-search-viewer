@@ -16,26 +16,26 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "@coreui/vue": "5.9.0",
-    "vue": "3.5.44",
+    "@coreui/vue": "5.11.0",
+    "vue": "3.5.47",
     "vue-awesome-paginate": "1.2.0",
-    "vue-router": "5.1.0"
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
-    "@tsconfig/node20": "20.1.9",
-    "@types/node": "25.9.3",
-    "@vitejs/plugin-vue": "6.0.7",
+    "@tsconfig/node20": "20.1.11",
+    "@types/node": "25.9.12",
+    "@vitejs/plugin-vue": "6.1.1",
     "@vue/eslint-config-prettier": "10.2.0",
-    "@vue/eslint-config-typescript": "14.8.0",
+    "@vue/eslint-config-typescript": "14.9.0",
     "@vue/tsconfig": "0.9.1",
-    "core-js": "3.49.0",
-    "eslint": "10.5.0",
-    "eslint-plugin-vue": "10.9.2",
+    "core-js": "3.51.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-vue": "10.13.0",
     "npm-run-all2": "8.0.4",
-    "prettier": "3.8.4",
+    "prettier": "3.10.2",
     "rollup-plugin-delete": "3.0.2",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
-    "vue-tsc": "3.3.5"
+    "vite": "8.4.1",
+    "vue-tsc": "3.3.14"
   }
 }

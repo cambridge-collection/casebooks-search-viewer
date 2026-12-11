@@ -16,12 +16,12 @@
     "datatables.net-buttons-dt": "1.5.1",
     "datatables.net-dt": "1.11.5",
     "datatables.net-plugins": "1.10.15",
-    "jszip": "3.10.1",
-    "vis-network": "10.1.2"
+    "jszip": "3.10.2",
+    "vis-network": "10.1.5"
   },
   "devDependencies": {
     "cssnano": "9.9.0",
-    "postcss": "8.5.31",
-    "terser": "5.51.2"
+    "postcss": "8.5.34",
+    "terser": "5.51.4"
   }
 }
