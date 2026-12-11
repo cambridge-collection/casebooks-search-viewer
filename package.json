@@ -37,5 +37,9 @@
     "typescript": "6.0.3",
     "vite": "8.4.1",
     "vue-tsc": "3.3.14"
+  },
+  "allowScripts": {
+    "core-js": false,
+    "fsevents": false
   }
 }
